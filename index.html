@@ -109,7 +109,7 @@ footer{border-top:1px solid var(--line);padding:22px 5%;color:var(--muted);font-
 </section>
 <section class="card span-12"><h3>🩺 Crop Doctor</h3>
 <div class="two-col" style="gap:22px;align-items:start">
-<div><h4 style="margin:0 0 8px">📷 Photo screening</h4><input type="file" id="leafImage" accept="image/*"><div class="field" id="plantKeyBox" style="margin-top:10px"><label for="plantKey">Plant.id API key (optional)</label><input id="plantKey" type="password" autocomplete="off" placeholder="Paste key"></div><div id="imagePreview"></div><button class="secondary" id="analyze" style="margin-top:8px">Screen photo →</button><div id="cropResult" class="result" hidden></div></div>
+<div><h4 style="margin:0 0 8px">📷 Photo screening</h4><input type="file" id="leafImage" accept="image/*"><div id="imagePreview"></div><button class="secondary" id="analyze" style="margin-top:8px">Screen photo with AI →</button><div id="cropResult" class="result" hidden></div></div>
 <div><h4 style="margin:0 0 8px">📋 Symptom checklist</h4><div class="two-col"><div class="field"><label for="symptomCrop">Crop</label><select id="symptomCrop"><option>Rice</option><option>Wheat</option><option>Cotton</option><option>Maize</option><option>Chilli</option><option>Tomato</option><option>Groundnut</option></select></div><div class="field"><label for="symptom">Main symptom</label><select id="symptom"><option value="spots">Brown / dark spots on leaves</option><option value="yellow">Yellowing leaves</option><option value="curl">Leaf curling or distortion</option><option value="wilt">Wilting / drooping</option><option value="powder">White powder-like coating</option></select></div></div><button style="margin-top:10px" id="symptomBtn">Show next checks →</button><div id="symptomResult" class="result" hidden></div></div>
 </div><p class="notice">Screening only, not a diagnosis. Confirm with a local agriculture officer before spraying.</p></section>
 </div>
@@ -161,21 +161,18 @@ $("crop").onchange=renderCalendar;
 function shrink(file,max=1024){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL("image/jpeg",.85))};im.onerror=()=>no(new Error("Could not read this image"));im.src=URL.createObjectURL(file)})}
 $("analyze").onclick=async()=>{
  const f=$("leafImage").files[0],box=$("cropResult");if(!f){notify(t().noImage);return}
- box.hidden=false;const key=(API_KEYS.plant||$("plantKey").value).trim();
- if(!key){box.innerHTML="<h3>Image received ✓</h3><p>"+esc(t().imageReady)+"</p><p class='small'>Add a Plant.id API key above for AI screening, or use the symptom checklist below.</p>";return}
- try{localStorage.setItem("cg_plant_key",key)}catch(e){}
- box.textContent="Analysing photo…";
+ box.hidden=false;box.textContent="Analysing photo… (10–20 seconds)";$("analyze").disabled=true;
  try{
-  const img=await shrink(f),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),40000);
-  const body={images:[img],similar_images:false};if(Number.isFinite(+$("satLat").value)&&$("satLat").value!==""){body.latitude=+$("satLat").value;body.longitude=+$("satLon").value}
-  const r=await fetch("https://plant.id/api/v3/health_assessment",{method:"POST",headers:{"Api-Key":key,"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac.signal}).finally(()=>clearTimeout(tm));
-  if(r.status===401||r.status===403)throw new Error("API key rejected");if(!r.ok)throw new Error("Service returned "+r.status);
-  const j=await r.json(),res=j.result||{},isPlant=res.is_plant?.binary,sug=(res.disease?.suggestions||[]).slice(0,3),h=res.is_healthy?.probability;
-  if(isPlant===false){box.innerHTML="<h3>No plant detected</h3><p>Retake the photo with the affected leaf filling the frame in good light.</p>";return}
-  box.innerHTML=`<h3>AI screening result (not a diagnosis)</h3>${h!=null?`<div class="metric-row"><span>Looks healthy</span><b>${Math.round(h*100)}%</b></div>`:""}${sug.map(x=>`<div class="metric-row"><span>${esc(x.name)}</span><b>${Math.round((x.probability||0)*100)}%</b></div>`).join("")||"<p>No disease suggestions returned.</p>"}<p class="small">Probabilities come from a third-party model, not validated for your crop or region. Confirm with a local agriculture officer or plant clinic before any treatment. Do not spray based on this alone.</p>`;
+  const dataUrl=await shrink(f),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),60000);
+  const r=await fetch("/api/crop-doctor",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({imageBase64:dataUrl.split(",")[1],mediaType:"image/jpeg",crop:$("symptomCrop").value,lang}),signal:ac.signal}).finally(()=>clearTimeout(tm));
+  const j=await r.json();if(!r.ok)throw new Error(j.error||"Service returned "+r.status);
+  if(j.is_plant===false||j.photo_quality==="poor"){box.innerHTML="<h3>Please retake the photo</h3><p>"+esc((j.observations||[]).join(" ")||"Photo unclear.")+"</p><p class='small'>Fill the frame with one affected leaf, in daylight, in focus.</p>";return}
+  const list=a=>(a&&a.length)?"<ul>"+a.map(x=>"<li>"+esc(x)+"</li>").join("")+"</ul>":"";
+  const causes=(j.possible_causes||[]).map(c=>`<div class="metric-row"><span><b>${esc(c.name)}</b><br><span class="small">${esc(c.why||"")}</span></span><b>${esc(c.confidence||"")}</b></div>`).join("");
+  box.innerHTML=`<h3>AI photo screening (not a diagnosis)</h3><h4>What the AI sees</h4>${list(j.observations)}<h4>Possible causes</h4>${causes||"<p>No clear cause identified.</p>"}<h4>What to check</h4>${list(j.what_to_check)}<h4>Safe next steps</h4>${list(j.safe_next_steps)}<p><b>${esc(j.see_expert_if||"")}</b></p><p class="small">Generated by an AI vision model. It has not been validated for your crop or region. Confirm with a local agriculture officer or plant clinic before any treatment. Do not spray chemicals based on this alone.</p>`;
  }catch(e){box.textContent="Could not analyse photo: "+(e.name==="AbortError"?"Request timed out":e.message==="Failed to fetch"?"Network blocked or offline":e.message)}
+ finally{$("analyze").disabled=false}
 };
-$("plantKey").value=API_KEYS.plant;try{$("plantKey").value=localStorage.getItem("cg_plant_key")||API_KEYS.plant}catch(e){}
 $("leafImage").onchange=e=>{const f=e.target.files[0];$("imagePreview").innerHTML="";if(f){const img=document.createElement("img");img.src=URL.createObjectURL(f);img.alt="Selected crop leaf";img.style.cssText="max-width:100%;max-height:150px;border-radius:10px;margin:8px 0";$("imagePreview").append(img)}};
 const rate=(v,lo,hi)=>v<lo?["Low","warn"]:v<=hi?["Medium",""]:["High",""];
 $("soilCheckBtn").onclick=()=>{
@@ -272,6 +269,6 @@ $("mandiBtn").onclick=async()=>{
 };
 $("mandiUse").onclick=()=>{if(lastModal){$("price").value=lastModal;notify("ProfitPredict price set to ₹"+lastModal.toLocaleString("en-IN"))}};
 
-if(API_KEYS.mandi)$("mandiKeyBox").hidden=true;if(API_KEYS.plant)$("plantKeyBox").hidden=true;
+if(API_KEYS.mandi)$("mandiKeyBox").hidden=true;
 applyLang();simulate();loadSatellite();
 </script></body></html>
