@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CROPGENIUS 360 | Smart Farming Intelligence</title>
+<style>
+:root{--bg:#07130f;--panel:#10231b;--panel2:#142b21;--line:#244535;--green:#55e6a5;--lime:#b8f36b;--muted:#a1b8aa;--white:#f1fff6;--amber:#f4c66a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#173b2b 0,transparent 32%),var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
+header{height:76px;padding:0 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);position:sticky;top:0;background:#081710ed;backdrop-filter:blur(14px);z-index:5}
+.brand{display:flex;align-items:center;gap:12px;font-weight:850;letter-spacing:.5px;font-size:20px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--green),var(--lime));display:grid;place-items:center;color:#082015;font-size:23px}
+.brand span{color:var(--green)}.header-right{display:flex;gap:10px;align-items:center}
+select,input,textarea{font:inherit;color:var(--white);background:#0b1b14;border:1px solid #315340;border-radius:10px;padding:11px;width:100%;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--green)}button{border:0;border-radius:10px;padding:11px 16px;font-weight:750;cursor:pointer;background:var(--green);color:#062015}button:hover{filter:brightness(1.08);transform:translateY(-1px)}button.secondary{background:#1b3829;color:var(--white);border:1px solid #315340}button.ghost{background:transparent;color:var(--muted);border:1px solid var(--line)}
+main{max-width:1320px;margin:0 auto;padding:30px 24px 60px}.hero{display:flex;justify-content:space-between;gap:24px;align-items:center;padding:22px 0 28px}.eyebrow{color:var(--green);font-size:12px;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(32px,5vw,55px);line-height:1.05;margin:10px 0 12px;letter-spacing:-1.8px}.hero h1 em{font-style:normal;color:var(--green)}.hero p{color:var(--muted);max-width:650px;margin:0}.hero-art{width:210px;height:160px;border:1px solid #315340;border-radius:25px;background:linear-gradient(145deg,#183b2a,#0d2118);display:grid;place-items:center;font-size:78px;box-shadow:0 20px 60px #0005}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.pill{border:1px solid #315340;background:#10261b;color:#b7d9c3;padding:6px 10px;border-radius:30px;font-size:12px}
+.grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px}.card{background:linear-gradient(145deg,#12271d,#0d1e16);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:0 12px 35px #0002}.stat{grid-column:span 3}.stat small,.muted{color:var(--muted)}.stat strong{font-size:30px;display:block;margin-top:7px}.stat .icon{float:right;font-size:22px}.section-title{display:flex;align-items:center;justify-content:space-between;margin:28px 0 13px}.section-title h2{font-size:20px;margin:0}.section-title p{color:var(--muted);margin:3px 0 0;font-size:13px}
+.span-7{grid-column:span 7}.span-5{grid-column:span 5}.span-6{grid-column:span 6}.span-12{grid-column:span 12}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field label{display:block;font-size:12px;color:var(--muted);margin:0 0 6px}.field.full{grid-column:1/-1}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.result{background:#0a1b13;border:1px solid #315340;border-radius:13px;padding:14px;margin-top:14px}.result h3{margin:0 0 7px;color:var(--green)}.metric-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #244535;padding:8px 0}.metric-row:last-child{border:0}.bar{height:9px;background:#233b2e;border-radius:20px;overflow:hidden;margin:7px 0 13px}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--green),var(--lime));border-radius:20px}
+.notice{color:var(--muted);font-size:11px;margin-top:10px;padding:0;background:none;border:0}
+.list{display:grid;gap:9px}.list-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:#0d1d15}.badge{font-size:11px;padding:4px 8px;border-radius:30px;background:#234331;color:var(--green);white-space:nowrap}.badge.warn{background:#46391e;color:#f4d17f}
+footer{border-top:1px solid var(--line);padding:22px 5%;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.toast{position:fixed;bottom:20px;right:20px;background:#d5ffe8;color:#082015;padding:13px 18px;border-radius:12px;font-weight:700;box-shadow:0 8px 30px #0008;display:none;z-index:10}
+.small{font-size:12px;color:var(--muted)}.crop-icon{font-size:26px}.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:850px){.stat{grid-column:span 6}.span-7,.span-5,.span-6{grid-column:span 12}.hero-art{display:none}}
+@media(max-width:560px){header{padding:0 15px}.brand{font-size:16px}.header-right{width:120px}main{padding:20px 14px}.form-grid,.two-col{grid-template-columns:1fr}.stat{grid-column:span 6}.hero{padding-top:10px}}
+
+.live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.result{overflow-wrap:anywhere}
+@media(max-width:760px){.live-grid{grid-template-columns:1fr}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">✳</div><div>CROPGENIUS <span>360</span></div></div><div class="header-right"><select id="lang" aria-label="Language"><option value="en">English</option><option value="te">తెలుగు</option><option value="hi">हिन्दी</option></select></div></header>
+<main>
+<section class="hero"><div><div class="eyebrow" data-i18n="eyebrow">AI-ASSISTED FARM INTELLIGENCE</div><h1 data-i18n="headline">Grow smarter.<br><em>Farm with confidence.</em></h1><p data-i18n="intro">One practical workspace for crop insights, farm planning and what-if simulations — designed to make agricultural information easier to act on.</p><div class="pills"><span class="pill">🌱 FarmTwin simulator</span><span class="pill">🌦 Weather-aware planning</span><span class="pill">🌐 3 languages</span></div></div><div class="hero-art">🌾</div></section>
+
+<div class="grid">
+<div class="card stat"><span class="icon">🌿</span><small data-i18n="farmsize">Demo farm size</small><strong id="statArea">2.0 ac</strong><small data-i18n="sample">Sample profile</small></div>
+<div class="card stat"><span class="icon">🧪</span><small data-i18n="soil">Soil pH</small><strong id="statPH">6.8</strong><small data-i18n="editable">Editable in FarmTwin</small></div>
+<div class="card stat"><span class="icon">💧</span><small data-i18n="water">Water plan</small><strong id="statWater">Balanced</strong><small data-i18n="estimate">Planning estimate</small></div>
+<div class="card stat"><span class="icon">📅</span><small data-i18n="stage">Crop stage</small><strong id="statStage">Growth</strong><small data-i18n="example">Example crop cycle</small></div>
+</div>
+
+<div class="section-title"><div><h2 data-i18n="farmtwinTitle">🧬 FarmTwin — Digital Farm Simulator</h2><p data-i18n="farmtwinSub">Change the inputs and compare two possible farm plans.</p></div><span class="badge">LIVE SIMULATION</span></div>
+<div class="grid">
+<section class="card span-7">
+<h3 data-i18n="farmProfile">Your farm profile</h3>
+<div class="form-grid">
+<div class="field"><label data-i18n="crop">Crop</label><select id="crop"><option>Rice</option><option>Wheat</option><option>Maize</option><option>Cotton</option><option>Groundnut</option><option>Soybean</option><option>Sugarcane</option><option>Tomato</option><option>Potato</option><option>Chilli</option><option>Onion</option><option>Millets</option></select></div>
+<div class="field"><label data-i18n="area">Farm area (acres)</label><input id="area" type="number" min=".1" max="10000" step=".1" value="2"></div>
+<div class="field"><label data-i18n="soilType">Soil type</label><select id="soilType"><option>Clay</option><option>Loamy</option><option>Sandy</option><option>Black</option><option>Red</option></select></div>
+<div class="field"><label data-i18n="ph">Soil pH (test value)</label><input id="ph" type="number" min="0" max="14" step=".1" value="6.8"></div>
+<div class="field"><label data-i18n="stageLabel">Growth stage</label><select id="stage"><option>Seedling</option><option selected>Vegetative</option><option>Flowering</option><option>Fruiting / Grain filling</option><option>Harvest ready</option></select></div>
+<div class="field"><label data-i18n="waterAvail">Water availability</label><select id="waterAvail"><option>Limited</option><option selected>Moderate</option><option>Good</option></select></div>
+<div class="field"><label data-i18n="rain">Expected rainfall (mm/week)</label><input id="rain" type="number" min="0" max="1000" value="20"></div>
+<div class="field"><label data-i18n="budget">Current planned cost (₹/acre)</label><input id="budget" type="number" min="0" value="18000"></div>
+</div>
+<div class="actions"><button id="simulate" data-i18n="simulate">Run FarmTwin simulation →</button><button class="secondary" id="reset" data-i18n="reset">Reset demo</button></div>
+<div class="notice" data-i18n="disclaimer">Decision-support prototype only. Outputs are illustrative estimates, not agronomic prescriptions or guaranteed yield predictions. Confirm decisions with local agricultural experts and soil-test recommendations.</div>
+</section>
+<section class="card span-5">
+<h3 data-i18n="comparison">Plan comparison</h3><p class="small" data-i18n="comparisonSub">Illustrative scenario outputs based on your inputs.</p>
+<div class="result"><h3 data-i18n="planA">Plan A · Current approach</h3><div class="metric-row"><span data-i18n="waterIndex">Water-use index</span><b id="aWater">100</b></div><div class="metric-row"><span data-i18n="cost">Estimated cost</span><b id="aCost">₹36,000</b></div><div class="metric-row"><span data-i18n="risk">Planning risk indicator</span><b id="aRisk">Medium</b></div></div>
+<div class="result"><h3 data-i18n="planB">Plan B · Optimized scenario</h3><div class="metric-row"><span data-i18n="waterIndex">Water-use index</span><b id="bWater">85</b></div><div class="metric-row"><span data-i18n="cost">Estimated cost</span><b id="bCost">₹33,300</b></div><div class="metric-row"><span data-i18n="risk">Planning risk indicator</span><b id="bRisk">Medium</b></div><div class="bar"><i id="savingBar" style="width:12%"></i></div><b id="saving">Potential difference: ₹2,700</b></div>
+<p class="small" data-i18n="simNote">The water index is relative (Plan A = 100), not litres. Cost difference is a configurable scenario assumption, not a promise of savings.</p>
+</section>
+</div>
+
+<div class="section-title"><div><h2 data-i18n="toolsTitle">🌍 Farm intelligence tools</h2><p data-i18n="toolsSub">Simple interactive modules for a hackathon-ready demonstration.</p></div></div>
+<div class="grid">
+<section class="card span-6"><h3>🧪 <span data-i18n="soilCheck">SoilSense — soil report explainer</span></h3><p class="small" data-i18n="soilSub">Enter a measured soil pH to receive a basic educational interpretation.</p><div class="field"><label data-i18n="ph">Soil pH (test value)</label><input id="soilPH" type="number" min="0" max="14" step=".1" value="6.8"></div><div class="two-col" style="margin-top:10px"><div class="field"><label for="soilN">Available nitrogen (kg/ha)</label><input id="soilN" type="number" min="0" step="any" placeholder="e.g. 300"></div><div class="field"><label for="soilP">Phosphorus, Olsen (kg/ha)</label><input id="soilP" type="number" min="0" step="any" placeholder="e.g. 18"></div><div class="field"><label for="soilK">Potassium (kg/ha)</label><input id="soilK" type="number" min="0" step="any" placeholder="e.g. 150"></div><div class="field"><label for="soilOC">Organic carbon (%)</label><input id="soilOC" type="number" min="0" step=".01" placeholder="e.g. 0.6"></div><div class="field"><label for="soilEC">Salinity EC (dS/m)</label><input id="soilEC" type="number" min="0" step=".01" placeholder="e.g. 0.8"></div></div><div class="actions"><button class="secondary" id="soilCheckBtn" data-i18n="checkSoil">Explain soil pH →</button><button class="ghost" id="soilLocBtn">📍 Estimate for satellite location</button></div><div id="soilResult" class="result" hidden></div></section>
+<section class="card span-6"><h3>📆 <span data-i18n="calendar">CropCalendar — growth planner</span></h3><p class="small" data-i18n="calendarSub">Example milestones for a selected crop. Verify dates for your variety and region.</p><div id="calendarList" class="list"></div></section>
+<section class="card span-6"><h3>💹 <span data-i18n="profit">ProfitPredict — farm budget</span></h3><p class="small" data-i18n="profitSub">Try your own assumptions. This is not a market-price forecast.</p><div class="two-col"><div class="field"><label data-i18n="yield">Expected yield (quintals/acre)</label><input id="yield" type="number" min="0" value="25"></div><div class="field"><label data-i18n="price">Expected price (₹/quintal)</label><input id="price" type="number" min="0" value="2200"></div></div><button class="secondary" id="profitBtn" data-i18n="calculate">Calculate estimate →</button><div id="profitResult" class="result" hidden></div></section>
+</div>
+
+<div class="section-title"><div><h2>🌐 CROPGENIUS Live Intelligence</h2><p>Live weather plus satellite, crop-health and market-data demonstration modules.</p></div></div>
+<div class="grid">
+<section class="card span-6">
+  <h3>🌦 WeatherShield — live forecast</h3>
+  <p class="small">Uses Open-Meteo forecast and geocoding services. Internet connection required; no API key.</p>
+  <div class="form-grid">
+    <div class="field"><label for="weatherCity">Town / village</label><input id="weatherCity" value="Hyderabad" placeholder="e.g. Tenali"></div>
+    <div class="field"><label>&nbsp;</label><button id="weatherBtn">Get live weather →</button></div>
+  </div>
+  <div class="actions"><button class="ghost" id="geoBtn">📍 Use my location</button><button class="ghost" id="rainToFarm" disabled>Use forecast rain in FarmTwin</button></div>
+  <div id="weatherResult" class="result" hidden></div>
+  <p class="notice">Forecast is regional guidance, not a field-level guarantee. Check local advisories before farm operations.</p>
+</section>
+<section class="card span-6">
+  <h3>🛰 Satellite FarmView</h3>
+  <p class="small">Satellite basemap preview using Esri World Imagery. Coordinates update automatically from WeatherShield, or enter your own.</p>
+  <div class="two-col">
+    <div class="field"><label for="satLat">Latitude</label><input id="satLat" type="number" step="0.0001" value="16.3067"></div>
+    <div class="field"><label for="satLon">Longitude</label><input id="satLon" type="number" step="0.0001" value="80.4365"></div>
+  </div>
+  <button class="secondary" id="satBtn">Load satellite view →</button>
+  <div id="satGrid" style="display:grid;grid-template-columns:repeat(3,1fr);width:100%;aspect-ratio:1;max-height:340px;margin-top:12px;border-radius:12px;overflow:hidden;background:#091810"></div>
+  <div class="small" id="satStatus">Default view: demonstration coordinates near Tenali, Andhra Pradesh.</div>
+  <p class="notice">Imagery only: no crop-health analysis.</p>
+</section>
+<section class="card span-6">
+  <h3>📈 MandiLens — live mandi prices</h3>
+  <p class="small">Official daily prices from data.gov.in (Agmarknet). </p>
+  <div class="field" id="mandiKeyBox"><label for="mandiKey">data.gov.in API key</label><input id="mandiKey" type="password" autocomplete="off" placeholder="Paste key (stored only in this browser)"></div>
+  <div class="two-col" style="margin-top:10px"><div class="field"><label for="mandiState">State</label><select id="mandiState"><option>Andhra Pradesh</option><option>Telangana</option><option>Maharashtra</option><option>Karnataka</option><option>Tamil Nadu</option><option>Gujarat</option><option>Madhya Pradesh</option><option>Uttar Pradesh</option><option>Punjab</option><option>Haryana</option><option>Rajasthan</option><option>West Bengal</option></select></div><div class="field"><label for="mandiCrop">Commodity</label><select id="mandiCrop"><option>Paddy(Dhan)(Common)</option><option>Rice</option><option>Wheat</option><option>Cotton</option><option>Maize</option><option>Dry Chillies</option><option>Groundnut</option><option>Onion</option><option>Tomato</option><option>Potato</option></select></div></div>
+  <div class="actions"><button class="secondary" id="mandiBtn">Get mandi prices →</button><button class="ghost" id="mandiUse" disabled>Use modal price in ProfitPredict</button></div>
+  <div id="mandiResult" class="result" hidden></div>
+  <a href="https://agmarknet.gov.in/" target="_blank" rel="noopener" style="color:var(--green)">Agmarknet portal ↗</a>
+  
+</section>
+<section class="card span-12"><h3>🩺 Crop Doctor</h3>
+<div class="two-col" style="gap:22px;align-items:start">
+<div><h4 style="margin:0 0 8px">📷 Photo screening</h4><input type="file" id="leafImage" accept="image/*"><div class="field" id="plantKeyBox" style="margin-top:10px"><label for="plantKey">Plant.id API key (optional)</label><input id="plantKey" type="password" autocomplete="off" placeholder="Paste key"></div><div id="imagePreview"></div><button class="secondary" id="analyze" style="margin-top:8px">Screen photo →</button><div id="cropResult" class="result" hidden></div></div>
+<div><h4 style="margin:0 0 8px">📋 Symptom checklist</h4><div class="two-col"><div class="field"><label for="symptomCrop">Crop</label><select id="symptomCrop"><option>Rice</option><option>Wheat</option><option>Cotton</option><option>Maize</option><option>Chilli</option><option>Tomato</option><option>Groundnut</option></select></div><div class="field"><label for="symptom">Main symptom</label><select id="symptom"><option value="spots">Brown / dark spots on leaves</option><option value="yellow">Yellowing leaves</option><option value="curl">Leaf curling or distortion</option><option value="wilt">Wilting / drooping</option><option value="powder">White powder-like coating</option></select></div></div><button style="margin-top:10px" id="symptomBtn">Show next checks →</button><div id="symptomResult" class="result" hidden></div></div>
+</div><p class="notice">Screening only, not a diagnosis. Confirm with a local agriculture officer before spraying.</p></section>
+</div>
+
+<div class="section-title"><div><h2 data-i18n="roadmap">🚀 Production integrations still required</h2><p data-i18n="roadmapSub">Expansion roadmap beyond today's prototype.</p></div></div>
+<div class="grid"><div class="card span-12"><div class="pills"><span class="pill">🌦 Weather API connected (Open-Meteo)</span><span class="pill">🛰 Satellite imagery preview (no crop analytics yet)</span><span class="pill">🎙 Voice assistant</span><span class="pill">📈 Mandi: data.gov.in connected (free API key needed)</span><span class="pill">🧠 Guided symptom triage (validated ML pending)</span><span class="pill">📱 Offline-first farmer app</span></div></div></div>
+</main>
+<footer><span>© 2026 CROPGENIUS 360 · Hackathon prototype</span><span>Built for informed farming decisions · Demo data clearly labelled</span></footer>
+<div class="toast" id="toast"></div>
+<script>
+const translations={
+en:{eyebrow:"AI-ASSISTED FARM INTELLIGENCE",headline:'Grow smarter.<br><em>Farm with confidence.</em>',intro:"One practical workspace for crop insights, farm planning and what-if simulations — designed to make agricultural information easier to act on.",farmsize:"Demo farm size",sample:"Sample profile",soil:"Soil pH",editable:"Editable in FarmTwin",water:"Water plan",estimate:"Planning estimate",stage:"Crop stage",example:"Example crop cycle",farmtwinTitle:"🧬 FarmTwin — Digital Farm Simulator",farmtwinSub:"Change the inputs and compare two possible farm plans.",farmProfile:"Your farm profile",crop:"Crop",area:"Farm area (acres)",soilType:"Soil type",ph:"Soil pH (test value)",stageLabel:"Growth stage",waterAvail:"Water availability",rain:"Expected rainfall (mm/week)",budget:"Current planned cost (₹/acre)",simulate:"Run FarmTwin simulation →",reset:"Reset demo",disclaimer:"Decision-support prototype only. Outputs are illustrative estimates, not agronomic prescriptions or guaranteed yield predictions. Confirm decisions with local agricultural experts and soil-test recommendations.",comparison:"Plan comparison",comparisonSub:"Illustrative scenario outputs based on your inputs.",planA:"Plan A · Current approach",planB:"Plan B · Optimized scenario",waterIndex:"Water-use index",cost:"Estimated cost",risk:"Planning risk indicator",simNote:"The water index is relative (Plan A = 100), not litres. Cost difference is a configurable scenario assumption, not a promise of savings.",toolsTitle:"🌍 Farm intelligence tools",toolsSub:"Simple interactive modules for a hackathon-ready demonstration.",cropDoctor:"Crop Doctor — photo assessment demo",cropDoctorSub:"Upload a leaf image to preview a responsible AI workflow.",analyze:"Analyze sample →",imageNote:"This demo does not run a trained disease-detection model. It demonstrates the image intake workflow only; it will not diagnose a crop.",soilCheck:"SoilSense — soil report explainer",soilSub:"Enter a measured soil pH to receive a basic educational interpretation.",checkSoil:"Explain soil pH →",soilNote:"pH alone cannot determine fertilizer needs. Use a complete soil test and local recommendations.",calendar:"CropCalendar — growth planner",calendarSub:"Example milestones for a selected crop. Verify dates for your variety and region.",profit:"ProfitPredict — farm budget",profitSub:"Try your own assumptions. This is not a market-price forecast.",yield:"Expected yield (quintals/acre)",price:"Expected price (₹/quintal)",calculate:"Calculate estimate →",roadmap:"🚀 Production integrations still required",roadmapSub:"Expansion roadmap beyond today's prototype.",balanced:"Balanced",growth:"Growth",resetDone:"Demo reset",runDone:"FarmTwin simulation updated",noImage:"Please choose a leaf image first.",imageReady:"Image loaded. This prototype shows the upload workflow only; connect a validated model for disease assessment.",phLow:"Your entered pH is acidic. Review a complete soil test with a local soil laboratory or agricultural extension officer.",phNear:"Your entered pH is around neutral. Interpret it alongside soil texture and nutrient test results.",phHigh:"Your entered pH is alkaline. Review a complete soil test and local crop-specific guidance.",calendarItems:["Sowing / transplanting","Early establishment","Vegetative growth","Flowering / reproductive stage","Harvest readiness"],costLabel:"Estimated gross revenue",netLabel:"Estimated net result",currency:"₹"},
+te:{eyebrow:"AI ఆధారిత వ్యవసాయ సమాచారం",headline:'తెలివిగా పండించండి.<br><em>ధైర్యంగా సాగు చేయండి.</em>',intro:"పంట సమాచారం, వ్యవసాయ ప్రణాళిక, ప్రత్యామ్నాయ అంచనాల కోసం ఒకే వేదిక.",farmsize:"డెమో పొలం విస్తీర్ణం",sample:"నమూనా వివరాలు",soil:"నేల pH",editable:"FarmTwin లో మార్చవచ్చు",water:"నీటి ప్రణాళిక",estimate:"ప్రణాళిక అంచనా",stage:"పంట దశ",example:"ఉదాహరణ పంట చక్రం",farmtwinTitle:"🧬 FarmTwin — డిజిటల్ వ్యవసాయ సిమ్యులేటర్",farmtwinSub:"వివరాలు మార్చి రెండు వ్యవసాయ ప్రణాళికలను పోల్చండి.",farmProfile:"మీ పొలం వివరాలు",crop:"పంట",area:"పొలం విస్తీర్ణం (ఎకరాలు)",soilType:"నేల రకం",ph:"నేల pH (పరీక్ష విలువ)",stageLabel:"పంట పెరుగుదల దశ",waterAvail:"నీటి లభ్యత",rain:"అంచనా వర్షపాతం (మి.మీ./వారం)",budget:"ప్రస్తుత ప్రణాళిక ఖర్చు (₹/ఎకరం)",simulate:"FarmTwin అంచనా ప్రారంభించండి →",reset:"డెమో రీసెట్",disclaimer:"ఇది నిర్ణయాలకు సహాయపడే నమూనా మాత్రమే. ఫలితాలు ఉదాహరణ అంచనాలు; వ్యవసాయ సలహా లేదా దిగుబడి హామీ కాదు. స్థానిక వ్యవసాయ నిపుణుల సలహా తీసుకోండి.",comparison:"ప్రణాళికల పోలిక",comparisonSub:"మీరు ఇచ్చిన వివరాల ఆధారంగా ఉదాహరణ ఫలితాలు.",planA:"ప్రణాళిక A · ప్రస్తుత విధానం",planB:"ప్రణాళిక B · ప్రత్యామ్నాయ విధానం",waterIndex:"నీటి వినియోగ సూచిక",cost:"అంచనా ఖర్చు",risk:"ప్రణాళిక ప్రమాద సూచిక",simNote:"నీటి సూచిక సాపేక్షం (A = 100); లీటర్లు కాదు. ఖర్చు తేడా ఉదాహరణ మాత్రమే.",toolsTitle:"🌍 వ్యవసాయ సహాయక సాధనాలు",toolsSub:"హ్యాకథాన్ ప్రదర్శన కోసం చిన్న ఇంటరాక్టివ్ మాడ్యూల్స్.",cropDoctor:"Crop Doctor — ఫోటో అప్‌లోడ్ డెమో",cropDoctorSub:"AI విధానాన్ని చూపించడానికి ఆకు ఫోటోను అప్‌లోడ్ చేయండి.",analyze:"ఫోటో చూడండి →",imageNote:"ఈ డెమోలో శిక్షణ పొందిన వ్యాధి గుర్తింపు మోడల్ లేదు. ఇది ఫోటో అప్‌లోడ్ విధానాన్ని మాత్రమే చూపిస్తుంది; వ్యాధిని నిర్ధారించదు.",soilCheck:"SoilSense — నేల నివేదిక వివరణ",soilSub:"నేల pH విలువను నమోదు చేసి ప్రాథమిక వివరణ పొందండి.",checkSoil:"pH వివరించండి →",soilNote:"pH ఒక్కటే ఎరువుల అవసరాన్ని నిర్ణయించదు. పూర్తి నేల పరీక్ష చేయించండి.",calendar:"CropCalendar — పంట ప్రణాళిక",calendarSub:"ఎంచుకున్న పంటకు ఉదాహరణ దశలు. మీ ప్రాంతం, రకాన్ని బట్టి నిర్ధారించండి.",profit:"ProfitPredict — వ్యవసాయ బడ్జెట్",profitSub:"మీ అంచనాలతో లెక్కించండి. ఇది మార్కెట్ ధర అంచనా కాదు.",yield:"అంచనా దిగుబడి (క్వింటాళ్లు/ఎకరం)",price:"అంచనా ధర (₹/క్వింటాల్)",calculate:"లెక్కించండి →",roadmap:"🚀 తదుపరి దశలు",roadmapSub:"ఈ నమూనా తర్వాత అభివృద్ధి చేయదగిన అంశాలు.",balanced:"సమతుల్యం",growth:"పెరుగుదల",resetDone:"డెమో రీసెట్ అయింది",runDone:"FarmTwin అంచనా నవీకరించబడింది",noImage:"ముందుగా ఆకు ఫోటో ఎంచుకోండి.",imageReady:"ఫోటో అప్‌లోడ్ అయింది. ఇది అప్‌లోడ్ విధానాన్ని మాత్రమే చూపిస్తుంది; వ్యాధి అంచనాకు ధృవీకరించిన మోడల్ అవసరం.",phLow:"మీరు ఇచ్చిన pH ఆమ్ల స్వభావాన్ని సూచిస్తుంది. పూర్తి నేల పరీక్ష కోసం స్థానిక ప్రయోగశాల లేదా వ్యవసాయ అధికారిని సంప్రదించండి.",phNear:"మీరు ఇచ్చిన pH తటస్థానికి దగ్గరగా ఉంది. నేల రకం, పోషక పరీక్షతో కలిపి అర్థం చేసుకోండి.",phHigh:"మీరు ఇచ్చిన pH క్షార స్వభావాన్ని సూచిస్తుంది. పూర్తి నేల పరీక్ష మరియు స్థానిక పంట సలహా తీసుకోండి.",calendarItems:["విత్తడం / నాటడం","ప్రారంభ స్థిరీకరణ","ఏపుగా పెరుగుదల","పూత / పునరుత్పత్తి దశ","కోతకు సిద్ధం"],costLabel:"అంచనా మొత్తం ఆదాయం",netLabel:"అంచనా నికర ఫలితం",currency:"₹"},
+hi:{eyebrow:"AI-सहायता प्राप्त कृषि जानकारी",headline:'समझदारी से उगाएँ।<br><em>आत्मविश्वास से खेती करें।</em>',intro:"फसल की जानकारी, खेती की योजना और वैकल्पिक परिदृश्यों के लिए एक उपयोगी मंच।",farmsize:"डेमो खेत का आकार",sample:"नमूना प्रोफ़ाइल",soil:"मिट्टी का pH",editable:"FarmTwin में बदलें",water:"पानी की योजना",estimate:"योजना अनुमान",stage:"फसल की अवस्था",example:"उदाहरण फसल चक्र",farmtwinTitle:"🧬 FarmTwin — डिजिटल फार्म सिम्युलेटर",farmtwinSub:"जानकारी बदलें और खेती की दो योजनाओं की तुलना करें।",farmProfile:"आपके खेत की जानकारी",crop:"फसल",area:"खेत का क्षेत्रफल (एकड़)",soilType:"मिट्टी का प्रकार",ph:"मिट्टी का pH (जाँच मान)",stageLabel:"विकास अवस्था",waterAvail:"पानी की उपलब्धता",rain:"अनुमानित वर्षा (मिमी/सप्ताह)",budget:"वर्तमान नियोजित लागत (₹/एकड़)",simulate:"FarmTwin सिमुलेशन चलाएँ →",reset:"डेमो रीसेट",disclaimer:"यह निर्णय-सहायता प्रोटोटाइप है। परिणाम केवल उदाहरण हैं, कृषि सलाह या उपज की गारंटी नहीं। स्थानीय कृषि विशेषज्ञों से सलाह लें।",comparison:"योजना की तुलना",comparisonSub:"आपके इनपुट पर आधारित उदाहरण परिणाम।",planA:"योजना A · वर्तमान तरीका",planB:"योजना B · वैकल्पिक तरीका",waterIndex:"पानी उपयोग सूचकांक",cost:"अनुमानित लागत",risk:"योजना जोखिम संकेतक",simNote:"पानी सूचकांक सापेक्ष है (A = 100), लीटर नहीं। लागत का अंतर केवल उदाहरण है।",toolsTitle:"🌍 कृषि सहायता उपकरण",toolsSub:"हैकाथॉन प्रदर्शन के लिए सरल इंटरैक्टिव मॉड्यूल।",cropDoctor:"Crop Doctor — फोटो अपलोड डेमो",cropDoctorSub:"AI प्रक्रिया देखने के लिए पत्ते की फोटो अपलोड करें।",analyze:"फोटो देखें →",imageNote:"इस डेमो में प्रशिक्षित रोग-पहचान मॉडल नहीं है। यह केवल फोटो अपलोड प्रक्रिया दिखाता है; फसल रोग का निदान नहीं करता।",soilCheck:"SoilSense — मिट्टी रिपोर्ट समझें",soilSub:"मापा गया pH दर्ज करें और सामान्य शैक्षिक जानकारी पाएँ।",checkSoil:"pH समझाएँ →",soilNote:"केवल pH से उर्वरक की जरूरत तय नहीं होती। पूरी मिट्टी जाँच कराएँ।",calendar:"CropCalendar — फसल योजना",calendarSub:"चुनी गई फसल के उदाहरण चरण। स्थानीय किस्म और क्षेत्र के अनुसार जाँचें।",profit:"ProfitPredict — खेती का बजट",profitSub:"अपने अनुमान डालें। यह बाजार मूल्य का पूर्वानुमान नहीं है।",yield:"अनुमानित उपज (क्विंटल/एकड़)",price:"अनुमानित कीमत (₹/क्विंटल)",calculate:"गणना करें →",roadmap:"🚀 आगे आने वाली सुविधाएँ",roadmapSub:"आज के प्रोटोटाइप के बाद विस्तार की योजना।",balanced:"संतुलित",growth:"विकास",resetDone:"डेमो रीसेट हुआ",runDone:"FarmTwin सिमुलेशन अपडेट हुआ",noImage:"पहले पत्ते की फोटो चुनें।",imageReady:"फोटो अपलोड हुई। यह केवल अपलोड प्रक्रिया दिखाता है; रोग आकलन के लिए सत्यापित मॉडल जोड़ें।",phLow:"दर्ज pH अम्लीय मिट्टी का संकेत देता है। पूरी मिट्टी जाँच के लिए स्थानीय प्रयोगशाला या कृषि विशेषज्ञ से संपर्क करें।",phNear:"दर्ज pH लगभग तटस्थ है। इसे मिट्टी के प्रकार और पोषक तत्वों की जाँच के साथ समझें।",phHigh:"दर्ज pH क्षारीय मिट्टी का संकेत देता है। पूरी मिट्टी जाँच और स्थानीय सलाह लें।",calendarItems:["बुवाई / रोपाई","प्रारंभिक स्थापना","वनस्पतिक वृद्धि","फूल / प्रजनन अवस्था","कटाई की तैयारी"],costLabel:"अनुमानित कुल आय",netLabel:"अनुमानित शुद्ध परिणाम",currency:"₹"}
+};
+// PASTE YOUR KEYS HERE (optional). Keys in client-side code are visible to anyone who opens the page, so use only for personal/local use.
+const API_KEYS={mandi:"579b464db66ec23bdd00000176cc388a908e43e76022066beba01905",plant:""};
+let lang="en";const $=id=>document.getElementById(id);const t=()=>translations[lang];
+function notify(msg){$("toast").textContent=msg;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2400)}
+function money(n){return "₹"+Math.round(n).toLocaleString("en-IN")}
+function updateStats(){ $("statArea").textContent=(+$("area").value||0).toFixed(1)+" ac";$("statPH").textContent=$("ph").value;$("statWater").textContent=$("waterAvail").value;$("statStage").textContent=$("stage").value}
+function simulate(){
+ const area=Math.max(.1,Math.min(10000,+$("area").value||1)),budget=Math.max(0,+$("budget").value||0),rain=Math.max(0,+$("rain").value||0),ph=Math.max(0,Math.min(14,+$("ph").value||7)),water=$("waterAvail").value,soil=$("soilType").value;
+ let waterFactor=water==="Limited"?.78:water==="Good"?1.08:.92;
+ let soilFactor=soil==="Sandy"?1.08:soil==="Clay"?.96:1;
+ let rainFactor=rain>=50?.78:rain>=20?.9:1.05;
+ let pHFactor=(ph<5.5||ph>8)?1.08:1;
+ let indexB=Math.round(100*waterFactor*soilFactor*rainFactor);
+ let reduction=Math.max(0,Math.min(.18,(100-indexB)/100+.04));
+ let aCost=budget*area,bCost=aCost*(1-reduction*.5);
+ let riskScore=(water==="Limited"?2:0)+(rain<10?2:0)+(rain>80?2:0)+(ph<5.5||ph>8?1:0);
+ let risk=riskScore>=4?"High":riskScore>=2?"Medium":"Lower";
+ $("aWater").textContent="100";$("bWater").textContent=indexB;
+ $("aCost").textContent=money(aCost);$("bCost").textContent=money(bCost);
+ $("aRisk").textContent=risk;$("bRisk").textContent=riskScore>1?"Review needed":"Lower indicator";
+ let diff=aCost-bCost;$("saving").textContent="Scenario difference: "+money(diff);$("savingBar").style.width=Math.min(100,Math.max(3,reduction*500))+"%";
+ updateStats();renderCalendar();notify(t().runDone);
+}
+function renderCalendar(){
+ const crop=$("crop").value;const stages=t().calendarItems;
+ const dm={Rice:[0,20,45,75,110],Wheat:[0,15,35,65,115],Cotton:[0,20,50,90,150],Maize:[0,15,35,60,100],Groundnut:[0,15,35,60,110],Soybean:[0,12,30,50,100],Sugarcane:[0,30,90,180,330],Tomato:[0,15,35,60,100],Potato:[0,15,35,55,90],Chilli:[0,20,50,90,150],Onion:[0,20,50,90,120],Millets:[0,12,30,55,90]};const days=dm[crop]||[0,15,35,60,95];
+ $("calendarList").innerHTML=stages.map((s,i)=>`<div class="list-item"><span><b>${s}</b><br><small class="muted">${crop} · indicative day ${days[i]}</small></span><span class="badge">${i===4?"Final stage":"Milestone"}</span></div>`).join("");
+}
+function applyLang(){document.querySelectorAll("[data-i18n]").forEach(el=>{let key=el.dataset.i18n;if(t()[key])el.innerHTML=t()[key]});renderCalendar()}
+$("lang").addEventListener("change",e=>{lang=e.target.value;applyLang()});
+$("simulate").onclick=simulate;
+$("reset").onclick=()=>{$("crop").value="Rice";$("area").value=2;$("soilType").value="Clay";$("ph").value=6.8;$("stage").value="Vegetative";$("waterAvail").value="Moderate";$("rain").value=20;$("budget").value=18000;simulate();notify(t().resetDone)};
+$("crop").onchange=renderCalendar;
+function shrink(file,max=1024){return new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement("canvas");c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext("2d").drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);ok(c.toDataURL("image/jpeg",.85))};im.onerror=()=>no(new Error("Could not read this image"));im.src=URL.createObjectURL(file)})}
+$("analyze").onclick=async()=>{
+ const f=$("leafImage").files[0],box=$("cropResult");if(!f){notify(t().noImage);return}
+ box.hidden=false;const key=(API_KEYS.plant||$("plantKey").value).trim();
+ if(!key){box.innerHTML="<h3>Image received ✓</h3><p>"+esc(t().imageReady)+"</p><p class='small'>Add a Plant.id API key above for AI screening, or use the symptom checklist below.</p>";return}
+ try{localStorage.setItem("cg_plant_key",key)}catch(e){}
+ box.textContent="Analysing photo…";
+ try{
+  const img=await shrink(f),ac=new AbortController(),tm=setTimeout(()=>ac.abort(),40000);
+  const body={images:[img],similar_images:false};if(Number.isFinite(+$("satLat").value)&&$("satLat").value!==""){body.latitude=+$("satLat").value;body.longitude=+$("satLon").value}
+  const r=await fetch("https://plant.id/api/v3/health_assessment",{method:"POST",headers:{"Api-Key":key,"Content-Type":"application/json"},body:JSON.stringify(body),signal:ac.signal}).finally(()=>clearTimeout(tm));
+  if(r.status===401||r.status===403)throw new Error("API key rejected");if(!r.ok)throw new Error("Service returned "+r.status);
+  const j=await r.json(),res=j.result||{},isPlant=res.is_plant?.binary,sug=(res.disease?.suggestions||[]).slice(0,3),h=res.is_healthy?.probability;
+  if(isPlant===false){box.innerHTML="<h3>No plant detected</h3><p>Retake the photo with the affected leaf filling the frame in good light.</p>";return}
+  box.innerHTML=`<h3>AI screening result (not a diagnosis)</h3>${h!=null?`<div class="metric-row"><span>Looks healthy</span><b>${Math.round(h*100)}%</b></div>`:""}${sug.map(x=>`<div class="metric-row"><span>${esc(x.name)}</span><b>${Math.round((x.probability||0)*100)}%</b></div>`).join("")||"<p>No disease suggestions returned.</p>"}<p class="small">Probabilities come from a third-party model, not validated for your crop or region. Confirm with a local agriculture officer or plant clinic before any treatment. Do not spray based on this alone.</p>`;
+ }catch(e){box.textContent="Could not analyse photo: "+(e.name==="AbortError"?"Request timed out":e.message==="Failed to fetch"?"Network blocked or offline":e.message)}
+};
+$("plantKey").value=API_KEYS.plant;try{$("plantKey").value=localStorage.getItem("cg_plant_key")||API_KEYS.plant}catch(e){}
+$("leafImage").onchange=e=>{const f=e.target.files[0];$("imagePreview").innerHTML="";if(f){const img=document.createElement("img");img.src=URL.createObjectURL(f);img.alt="Selected crop leaf";img.style.cssText="max-width:100%;max-height:150px;border-radius:10px;margin:8px 0";$("imagePreview").append(img)}};
+const rate=(v,lo,hi)=>v<lo?["Low","warn"]:v<=hi?["Medium",""]:["High",""];
+$("soilCheckBtn").onclick=()=>{
+ const v=+$("soilPH").value,key=v<5.5?"phLow":v<=7.5?"phNear":"phHigh",rows=[];
+ const g=id=>$(id).value===""?null:+$(id).value;
+ const add=(n,x,u,r,note)=>{if(x!==null&&Number.isFinite(x))rows.push(`<div class="metric-row"><span>${n}<br><small class="muted">${x} ${u}${note?" · "+note:""}</small></span><span class="badge ${r[1]}">${r[0]}</span></div>`)};
+ const N=g("soilN"),P=g("soilP"),K=g("soilK"),OC=g("soilOC"),EC=g("soilEC");
+ add("Nitrogen",N,"kg/ha",rate(N,280,560));add("Phosphorus",P,"kg/ha",rate(P,10,25));add("Potassium",K,"kg/ha",rate(K,110,280));add("Organic carbon",OC,"%",rate(OC,.5,.75));
+ if(EC!==null)add("Salinity (EC)",EC,"dS/m",EC<1?["Normal",""]:EC<2?["Watch",""]:EC<4?["High","warn"]:["Saline","warn"]);
+ const box=$("soilResult");box.hidden=false;
+ box.innerHTML=`<p>${esc(t()[key])}</p>${rows.join("")}<p class="small">Ratings follow commonly used Indian soil-health-card ranges (alkaline-permanganate N, Olsen P, ammonium-acetate K). Labs and states differ. No fertilizer dose is given: use your soil health card or local extension recommendation.</p>`;
+};
+$("soilLocBtn").onclick=async()=>{
+ const lat=+$("satLat").value,lon=+$("satLon").value,box=$("soilResult");box.hidden=false;box.textContent="Fetching ISRIC SoilGrids estimate…";
+ try{
+  const j=await getJSON(`https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${lon}&lat=${lat}&property=phh2o&property=soc&property=clay&property=sand&depth=0-5cm&value=mean`,30000);
+  const o={};(j.properties?.layers||[]).forEach(l=>{const m=l.depths?.[0]?.values?.mean;if(m!=null)o[l.name]=m});
+  if(o.phh2o==null)throw new Error("No soil data for this point (water or unmapped area)");
+  const ph=o.phh2o/10;$("soilPH").value=ph.toFixed(1);$("ph").value=ph.toFixed(1);updateStats();
+  box.innerHTML=`<h3>Modelled topsoil estimate (0–5 cm)</h3><div class="metric-row"><span>pH (water)</span><b>${ph.toFixed(1)}</b></div>${o.soc!=null?`<div class="metric-row"><span>Organic carbon</span><b>${(o.soc/100).toFixed(2)} %</b></div>`:""}${o.clay!=null?`<div class="metric-row"><span>Clay / Sand</span><b>${Math.round(o.clay/10)}% / ${Math.round(o.sand/10)}%</b></div>`:""}<p class="small">250 m global model (ISRIC SoilGrids), not a measurement of your field. pH was filled in above. Confirm with a lab test.</p>`;
+ }catch(e){box.textContent="Could not load soil estimate: "+e.message}
+};
+$("profitBtn").onclick=()=>{let y=Math.max(0,+$("yield").value||0),p=Math.max(0,+$("price").value||0),a=Math.max(.1,+$("area").value||1),c=Math.max(0,+$("budget").value||0)*a;let rev=y*p*a,net=rev-c;$("profitResult").hidden=false;$("profitResult").innerHTML=`<div class="metric-row"><span>${t().costLabel}</span><b>${money(rev)}</b></div><div class="metric-row"><span>${t().netLabel}</span><b>${money(net)}</b></div><p class="small">Illustrative calculation: yield × price × area − entered planned cost. Excludes unentered costs and market uncertainty.</p>`};
+
+// CROPGENIUS 360: live/demo feature modules
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const weatherCodes={0:"Clear",1:"Mainly clear",2:"Partly cloudy",3:"Overcast",45:"Fog",48:"Rime fog",51:"Light drizzle",53:"Drizzle",55:"Dense drizzle",56:"Freezing drizzle",57:"Freezing drizzle",61:"Light rain",63:"Rain",65:"Heavy rain",66:"Freezing rain",67:"Freezing rain",71:"Light snow",73:"Snow",75:"Heavy snow",77:"Snow grains",80:"Rain showers",81:"Rain showers",82:"Violent showers",85:"Snow showers",86:"Snow showers",95:"Thunderstorm",96:"Thunderstorm, hail",99:"Thunderstorm, hail"};
+async function getJSON(url,ms=12000){const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),ms);try{const r=await fetch(url,{signal:ac.signal});if(!r.ok)throw new Error("Service returned "+r.status);return await r.json()}catch(e){throw new Error(e.name==="AbortError"?"Request timed out":e.message==="Failed to fetch"?"Network blocked or offline":e.message)}finally{clearTimeout(tm)}}
+let weekRain=null;
+async function weatherAt(lat,lon,title){
+ const box=$("weatherResult");
+ const d=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,precipitation,weather_code,wind_speed_10m&daily=precipitation_probability_max,precipitation_sum,temperature_2m_max,temperature_2m_min&forecast_days=7&timezone=auto`);
+ const c=d.current,days=d.daily;weekRain=days.precipitation_sum.reduce((x,y)=>x+(y||0),0);
+ const spray=days.precipitation_probability_max.slice(0,3).every(p=>(p||0)<30)?"Next 3 days look mostly dry, so field operations such as spraying are less likely to be washed out.":"Rain is likely within 3 days, so consider timing irrigation and field operations around it.";
+ box.innerHTML=`<h3>${esc(title)}</h3><div class="metric-row"><span>Current temperature</span><b>${c.temperature_2m} °C</b></div><div class="metric-row"><span>Conditions</span><b>${weatherCodes[c.weather_code]||"Weather update"}</b></div><div class="metric-row"><span>Humidity</span><b>${c.relative_humidity_2m}%</b></div><div class="metric-row"><span>Wind</span><b>${c.wind_speed_10m} km/h</b></div><h4>7-day outlook · ${weekRain.toFixed(1)} mm total rain</h4>${days.time.map((dt,i)=>`<div class="metric-row"><span>${dt}</span><b>${days.temperature_2m_min[i]}–${days.temperature_2m_max[i]}°C · ${days.precipitation_sum[i]} mm (${days.precipitation_probability_max[i]??"–"}%)</b></div>`).join("")}<p class="small">${spray}</p><p class="small">Source: Open-Meteo · Retrieved ${new Date().toLocaleString()}</p>`;
+ $("rainToFarm").disabled=false;
+ $("satLat").value=(+lat).toFixed(4);$("satLon").value=(+lon).toFixed(4);loadSatellite();
+}
+async function loadWeather(){
+ const city=$("weatherCity").value.trim();if(!city){notify("Enter a town or village name.");return}
+ const box=$("weatherResult");box.hidden=false;box.textContent="Loading live forecast…";
+ try{
+  const q="https://geocoding-api.open-meteo.com/v1/search?name="+encodeURIComponent(city)+"&count=1&language=en&format=json";
+  let gj=await getJSON(q+"&countryCode=IN");if(!gj.results?.length)gj=await getJSON(q);
+  if(!gj.results?.length)throw new Error("Location not found. Try a nearby town.");
+  const p=gj.results[0];await weatherAt(p.latitude,p.longitude,[p.name,p.admin1,p.country].filter(Boolean).join(", "));
+ }catch(e){box.textContent="Could not load live weather: "+e.message+". Check internet and try again."}
+}
+$("weatherBtn").onclick=loadWeather;
+$("weatherCity").addEventListener("keydown",e=>{if(e.key==="Enter")loadWeather()});
+$("geoBtn").onclick=()=>{
+ if(!navigator.geolocation){notify("Location is not supported in this browser.");return}
+ const box=$("weatherResult");box.hidden=false;box.textContent="Finding your location…";
+ navigator.geolocation.getCurrentPosition(async pos=>{try{await weatherAt(pos.coords.latitude,pos.coords.longitude,"Your location ("+pos.coords.latitude.toFixed(3)+", "+pos.coords.longitude.toFixed(3)+")")}catch(e){box.textContent="Could not load live weather: "+e.message}},()=>{box.hidden=true;notify("Location is blocked here. Type a town name instead.")},{timeout:10000});
+};
+$("rainToFarm").onclick=()=>{if(weekRain==null)return;$("rain").value=Math.round(weekRain);simulate();notify("FarmTwin rainfall set to "+Math.round(weekRain)+" mm/week")};
+function loadSatellite(){
+ const lat=+$("satLat").value,lon=+$("satLon").value;if($("satLat").value===""||$("satLon").value===""||!Number.isFinite(lat)||!Number.isFinite(lon)||Math.abs(lat)>80||Math.abs(lon)>180){notify("Enter valid latitude and longitude.");return}
+ const z=16,n=2**z,x=Math.floor((lon+180)/360*n),la=lat*Math.PI/180,y=Math.floor((1-Math.log(Math.tan(la)+1/Math.cos(la))/Math.PI)/2*n);
+ const g=$("satGrid"),st=$("satStatus");g.innerHTML="";st.textContent="Loading imagery…";let ok=0,bad=0;
+ for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const im=new Image();im.alt="";im.style.cssText="width:100%;height:100%;display:block;object-fit:cover";
+  im.onload=()=>{ok++;st.textContent=`Imagery near ${lat.toFixed(4)}, ${lon.toFixed(4)} · Esri World Imagery`};
+  im.onerror=()=>{bad++;if(bad===9)st.textContent="Imagery blocked or offline. Open index.html directly in Chrome/Edge (double-click it) with internet on."};
+  im.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${z}/${y+dy}/${x+dx}`;g.append(im)}
+}
+$("satBtn").onclick=loadSatellite;
+const symptomAdvice={
+ spots:"Inspect both leaf surfaces and nearby plants. Note whether spots have yellow halos, concentric rings or water-soaked edges. Photograph several affected leaves and seek local diagnosis; multiple fungal and bacterial issues can look similar.",
+ yellow:"Check whether yellowing starts on older or younger leaves, whether it is uniform or between veins, and whether waterlogging or dry soil is present. A soil and nutrient test can help distinguish causes.",
+ curl:"Check for visible insects under leaves, sticky residue, mosaic patterns and recent herbicide drift nearby. Do not assume a virus from curling alone; obtain local confirmation.",
+ wilt:"Check soil moisture at root depth and inspect roots/stem base for damage or discoloration. Wilting can result from water stress, root disease or vascular problems.",
+ powder:"Check whether the coating wipes off and whether it spreads across leaf surfaces. Photograph the pattern and ask an extension officer to distinguish powdery mildew from residue or other disorders."
+};
+$("symptomBtn").onclick=()=>{const crop=$("symptomCrop").value,advice=symptomAdvice[$("symptom").value];$("symptomResult").hidden=false;$("symptomResult").innerHTML=`<b>Observation checklist for ${crop}</b><p>${advice}</p><p class="small">No disease has been identified. This is a symptom-based checklist, not a model prediction.</p>`};
+const MANDI_RES="9ef84268-d588-465a-a308-a864a43d0070";let lastModal=null;
+$("mandiKey").value=API_KEYS.mandi;try{$("mandiKey").value=localStorage.getItem("cg_mandi_key")||API_KEYS.mandi}catch(e){}
+const demoPrices={Rice:[2380,2310,2420,2290],Wheat:[2550,2490,2580,2460],Cotton:[7100,6950,7200,7020],Maize:[2180,2100,2240,2150],Chilli:[12500,11800,13200,12100],Groundnut:[5850,5700,5920,5780]};
+const parseDate=d=>{const m=String(d).match(/(\d+)\/(\d+)\/(\d+)/);return m?new Date(+m[3],m[2]-1,+m[1]).getTime():0};
+$("mandiBtn").onclick=async()=>{
+ const key=(API_KEYS.mandi||$("mandiKey").value).trim(),crop=$("mandiCrop").value,state=$("mandiState").value,box=$("mandiResult");box.hidden=false;lastModal=null;$("mandiUse").disabled=true;
+ if(!key){const dk=/Paddy|Rice/.test(crop)?"Rice":/Chilli/.test(crop)?"Chilli":crop,v=demoPrices[dk];
+  box.innerHTML=v?`<b>${esc(dk)} · DEMO values (₹/quintal)</b>${["Guntur","Tenali","Vijayawada","Warangal"].map((m,i)=>`<div class="metric-row"><span>${m}</span><b>₹${v[i].toLocaleString("en-IN")}</b></div>`).join("")}<p class="small">Fabricated demo values. Add your data.gov.in key in index.html (API_KEYS) for real prices.</p>`:"Add your data.gov.in key in index.html (API_KEYS) to load real prices for "+esc(crop)+".";return}
+ try{localStorage.setItem("cg_mandi_key",key)}catch(e){}
+ box.textContent="Loading official prices…";
+ try{
+  const u=new URL("https://api.data.gov.in/resource/"+MANDI_RES);
+  u.search=new URLSearchParams({"api-key":key,format:"json",limit:"200","filters[state.keyword]":state,"filters[commodity]":crop}).toString();
+  const j=await getJSON(u.toString(),20000),rec=(j.records||[]).filter(r=>+r.modal_price>0);
+  if(!rec.length){box.textContent="No recent records for "+crop+" in "+state+". Try another commodity or state (not every market reports daily).";return}
+  const top=Math.max(...rec.map(r=>parseDate(r.arrival_date))),latest=rec.filter(r=>parseDate(r.arrival_date)===top).sort((a,b)=>b.modal_price-a.modal_price);
+  lastModal=Math.round(latest.reduce((x,r)=>x+ +r.modal_price,0)/latest.length);$("mandiUse").disabled=false;
+  box.innerHTML=`<b>${esc(crop)} · ${esc(state)} · ${esc(latest[0].arrival_date)}</b>${latest.slice(0,10).map(r=>`<div class="metric-row"><span>${esc(r.market)} (${esc(r.district)})<br><small class="muted">${esc(r.variety)} · min ₹${(+r.min_price).toLocaleString("en-IN")} – max ₹${(+r.max_price).toLocaleString("en-IN")}</small></span><b>₹${(+r.modal_price).toLocaleString("en-IN")}</b></div>`).join("")}<p class="small">Modal price, ₹/quintal. Average across ${latest.length} reporting market(s): ₹${lastModal.toLocaleString("en-IN")}. Source: Agmarknet via data.gov.in. Not a selling recommendation.</p>`;
+ }catch(e){box.textContent="Could not load mandi prices: "+e.message+". Check the API key and your connection."}
+};
+$("mandiUse").onclick=()=>{if(lastModal){$("price").value=lastModal;notify("ProfitPredict price set to ₹"+lastModal.toLocaleString("en-IN"))}};
+
+if(API_KEYS.mandi)$("mandiKeyBox").hidden=true;if(API_KEYS.plant)$("plantKeyBox").hidden=true;
+applyLang();simulate();loadSatellite();
+</script></body></html>
